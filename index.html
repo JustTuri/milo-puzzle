@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milo's 1000-Piece Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport interactive whiteboard canvas -->
+  <canvas id="puzzleCanvas"></canvas>
+
+  <!-- Celebratory confetti overlay canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top floating HUD -->
+  <header class="hud-bar" role="toolbar" aria-label="Puzzle controls">
+    <div class="hud-group hud-brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <span id="appTitle" class="brand-title">Milo's 1000-Piece Puzzle</span>
+      <span class="divider"></span>
+      <span id="progressText" class="stat-pill" title="Placed pieces">0 / 1,000</span>
+      <span id="timerText" class="stat-pill timer-pill" title="Elapsed time">00:00</span>
+    </div>
+
+    <div class="hud-group hud-controls">
+      <button id="micBtn" class="btn btn-mic" type="button" title="Listen for &quot;computa, please fix milo&quot;">
+        <span class="mic-dot" aria-hidden="true"></span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+        <span id="micLabel">Mic Off</span>
+      </button>
+
+      <button id="edgesBtn" class="btn" type="button" title="Show only border/edge pieces">
+        Edges
+      </button>
+      <button id="ghostBtn" class="btn" type="button" title="Toggle faint reference photo on the board">
+        Ghost
+      </button>
+      <button id="refBtn" class="btn active" type="button" title="Toggle corner reference thumbnail">
+        Preview
+      </button>
+      <button id="tidyBtn" class="btn" type="button" title="Neatly organize loose pieces on the whiteboard wings">
+        Tidy
+      </button>
+      <button id="fitBtn" class="btn" type="button" title="Fit whole board & workspace in view (F)">
+        Fit
+      </button>
+
+      <button id="soundBtn" class="btn btn-icon active" type="button" title="Toggle sound effects" aria-label="Toggle sound effects">
+        <svg id="soundOnIcon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" x2="17" y1="9" y2="15"/>
+          <line x1="17" x2="23" y1="9" y2="15"/>
+        </svg>
+      </button>
+
+      <div class="menu-wrap">
+        <button id="menuBtn" class="btn btn-icon" type="button" title="More options" aria-label="More options">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <div id="menuDropdown" class="dropdown hidden" role="menu">
+          <div class="dropdown-section-label">Piece Count</div>
+          <div id="presetButtons"></div>
+          <div class="dropdown-divider"></div>
+          <button id="magicSolveBtn" class="dropdown-item dropdown-magic" type="button">
+            ✨ Fix Milo (Auto-Solve)
+          </button>
+          <button id="rotateHelpBtn" class="dropdown-item" type="button">
+            Rotate Selected / Held (R)
+          </button>
+          <button id="resetPuzzleBtn" class="dropdown-item dropdown-danger" type="button">
+            Reset &amp; Reshuffle
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Reference Thumbnail -->
+  <aside id="refCard" class="ref-card" aria-label="Reference photo">
+    <div class="ref-header">
+      <span>Reference</span>
+      <button id="closeRefBtn" class="ref-close" type="button" title="Hide preview">×</button>
+    </div>
+    <img id="refImg" src="assets/milo.jpg" alt="Milo reference photo" draggable="false" />
+  </aside>
+
+  <!-- Voice status / transcript toast -->
+  <div id="voiceToast" class="voice-toast hidden" aria-live="polite"></div>
+
+  <!-- Bottom hint bar -->
+  <footer class="hint-bar">
+    <span><kbd>Drag</kbd> Move piece</span>
+    <span><kbd>R</kbd> / <kbd>Right-Click</kbd> Rotate 90°</span>
+    <span><kbd>Scroll</kbd> Zoom</span>
+    <span><kbd>Space</kbd> + <kbd>Drag</kbd> Pan</span>
+    <span>Say <strong>“computa, please fix milo”</strong></span>
+  </footer>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-title">Slicing Milo into 1,000 pieces…</div>
+      <div class="loading-sub">Preparing your whiteboard &amp; interlocking pieces</div>
+    </div>
+  </div>
+
+  <!-- Prize Reveal Modal -->
+  <div id="prizeModal" class="prize-modal hidden" role="dialog" aria-modal="true" aria-labelledby="prizeHeading">
+    <div class="prize-card">
+      <div class="prize-badge">PUZZLE SOLVED</div>
+      <h2 id="prizeHeading" class="prize-heading">You Fixed Milo!</h2>
+      <p id="prizeMessage" class="prize-message"></p>
+
+      <div class="prize-stats">
+        <span id="prizeTimeStat">Time: 00:00</span>
+        <span class="dot-sep">•</span>
+        <span id="prizeMethodStat">Solved</span>
+      </div>
+
+      <div class="code-box">
+        <div id="codeLabel" class="code-label">Digital Riot Points Code</div>
+        <button id="codeRevealBtn" class="code-display masked" type="button" title="Click to reveal code">
+          <span id="codeText" class="code-text">••••-••••-••••</span>
+          <span id="codeMaskHint" class="code-mask-hint">Click to reveal gift code</span>
+        </button>
+        <div class="code-actions">
+          <button id="copyCodeBtn" class="btn-primary" type="button">Copy Code</button>
+        </div>
+        <p id="redeemNote" class="redeem-note"></p>
+      </div>
+
+      <div class="prize-footer">
+        <button id="closePrizeBtn" class="btn btn-secondary" type="button">Admire Milo</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
