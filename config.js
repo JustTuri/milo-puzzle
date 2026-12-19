@@ -43,7 +43,7 @@ export const CONFIG = {
     message: "You solved the puzzle! Here's a little gift for you.",
     codeLabel: "Digital Riot Points Code",
     // ---> REPLACE THIS WITH YOUR REAL RIOT POINTS CODE <---
-    code: "RA-P3ZJGEDCBBER8PFV",
+    code: "redacted",
     redeemNote: "Redeem in the Riot Client: Store → Account → Redeem Codes",
     requireClickToReveal: true
   },
